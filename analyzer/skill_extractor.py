@@ -1,3 +1,4 @@
+import re
 from dataclasses import dataclass
 from typing import List, Set
 
@@ -76,9 +77,13 @@ def extract_skills_from_text(text: str) -> ResumeAnalysis:
         if skill in token_set:
             found.add(skill)
 
+    # Multi-word skills ("rest api") and skills with symbols ("ci/cd", "node.js", "c#")
+    # are split by the tokenizer, so search for them in the full text instead.
     lowered_text = text.lower()
     for skill in normalized_vocab:
-        if " " in skill and skill in lowered_text:
+        if skill.isalnum():
+            continue
+        if re.search(r"(?<![\w])" + re.escape(skill) + r"(?![\w])", lowered_text):
             found.add(skill)
 
     return ResumeAnalysis(plain_text=text, normalized_tokens=tokens, skills_found=found)

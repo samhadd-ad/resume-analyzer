@@ -16,8 +16,14 @@ def _normalize_keywords(keywords: Iterable[str]) -> Set[str]:
 
 
 def build_job_keywords(job_description: str) -> Set[str]:
-    tokens = [t.lower().strip(".,:;()[]{}") for t in job_description.split()]
-    return {t for t in tokens if len(t) > 2}
+    """Find the known IT skills mentioned in the job description.
+
+    Uses the same skill vocabulary as the resume, so the comparison is
+    skill-to-skill instead of against every word ("and", "the", ...).
+    """
+    from .skill_extractor import extract_skills_from_text
+
+    return extract_skills_from_text(job_description).skills_found
 
 
 def score_resume_against_job(resume_skills: Iterable[str], job_keywords: Iterable[str]) -> ScoringResult:
